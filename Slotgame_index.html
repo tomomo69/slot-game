@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スロットゲーム</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background: #f0f0f0;
+      margin: 0;
+      padding: 0;
+    }
+    .slot-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+    .slot-wrapper {
+      position: relative;
+      margin: 10px;
+    }
+    .slot {
+      width: 30vw;
+      height: 60vw;
+      border: 3px solid #333;
+      font-size: 15vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+    }
+    .stop-button {
+      width: 100%;
+      font-size: 4vw;
+      padding: 5px 0;
+      margin-top: 5px;
+    }
+    #start-button {
+      margin-top: 30px;
+      padding: 10px 20px;
+      font-size: 5vw;
+    }
+    #result {
+      margin-top: 30px;
+      font-size: 6vw;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1 style="font-size: 6vw"> 🍷🍶🍻🍾 揃えてみて〜</h1>
+  <div class="slot-container">
+    <div class="slot-wrapper">
+      <div class="slot" id="slot1">🍷</div>
+      <button class="stop-button" onclick="stopSlot(0)">STOP 1</button>
+    </div>
+    <div class="slot-wrapper">
+      <div class="slot" id="slot2">🍶</div>
+      <button class="stop-button" onclick="stopSlot(1)">STOP 2</button>
+    </div>
+    <div class="slot-wrapper">
+      <div class="slot" id="slot3">🍻</div>
+      <button class="stop-button" onclick="stopSlot(2)">STOP 3</button>
+    </div>
+  </div>
+  <button id="start-button" onclick="startSlots()">スタート</button>
+  <div id="result"></div>
+  <script>
+    const symbols = ["🍷", "🍶", "🍻", "🍾"];
+    const slots = [document.getElementById("slot1"),
+                   document.getElementById("slot2"),
+                   document.getElementById("slot3")];
+    let intervals = [null, null, null];
+    let stopped = [false, false, false];
+    function startSlots() {
+      document.getElementById("result").textContent = "";
+      stopped = [false, false, false];
+      for (let i = 0; i < 3; i++) {
+        intervals[i] = setInterval(() => {
+          const rand = Math.floor(Math.random() * symbols.length);
+          slots[i].textContent = symbols[rand];
+        }, 1000);
+      }
+    }
+    function stopSlot(index) {
+      if (!stopped[index]) {
+        clearInterval(intervals[index]);
+        stopped[index] = true;
+        checkResult();
+      }
+    }
+    function checkResult() {
+      if (stopped.every(s => s)) {
+        const result = slots.map(s => s.textContent);
+        const unique = new Set(result);
+        if (unique.size === 1) {
+          const symbol = result[0];
+          if (symbol === "🍷") {
+            document.getElementById("result").textContent = "結婚おめでとう🥳挙式楽しみにしてます🤵‍♂️👰‍♀️";
+          } else if (symbol === "🍶") {
+            document.getElementById("result").textContent = "オススメ教えて🍶";
+          } else if (symbol === "🍻") {
+            document.getElementById("result").textContent = "乾杯！！";
+          } else if (symbol === "🍾") {
+            document.getElementById("result").textContent = "✌︎('ω')✌︎";
+          }
+        } else {
+          document.getElementById("result").textContent = "🥺 残念、もう一度挑戦してね！";
+        }
+        // 結果にかかわらず2.5秒後に再スタート
+        setTimeout(startSlots, 2500);
+      }
+    }
+    window.onload = () => {
+      // ページ読み込み時に初期シンボルを設定
+      for (let i = 0; i < 3; i++) {
+        const rand = Math.floor(Math.random() * symbols.length);
+        slots[i].textContent = symbols[rand];
+      }
+    };
+  </script>
+</body>
+</html>
